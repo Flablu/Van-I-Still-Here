@@ -22,7 +22,7 @@ jobs:
       - name: Build server untuk Android (ARM64 dan ARMv7)
         run: |
           export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
-          cargo ndk -t arm64-v8a -t armeabi-v7a -p 24 build --release --locked
+          cargo ndk -t arm64-v8a -t armeabi-v7a --platform 24 build --release --locked
       - name: Paketkan
         run: |
           pack() {
