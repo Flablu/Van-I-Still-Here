@@ -1,0 +1,26 @@
+[package]
+name = "laptop-agent"
+version = "0.1.0"
+edition = "2021"
+
+# Crate ini berdiri sendiri (bukan bagian workspace server).
+[workspace]
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "process", "time", "io-util", "sync", "io-std"] }
+tokio-tungstenite = "0.24"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+base64 = "0.22"
+
+[features]
+default = []
+# Aktifkan untuk koneksi wss:// (HTTPS). Lewat Tailscale cukup ws://.
+tls = ["tokio-tungstenite/native-tls"]
+
+[profile.release]
+opt-level = "s"
+strip = true
+lto = true

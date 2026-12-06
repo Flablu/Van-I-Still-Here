@@ -1,0 +1,30 @@
+# Salin file ini jadi agent.toml, lalu isi.
+
+# Alamat server di HP (IP Tailscale HP, bukan IP WiFi). Contoh: ws://100.101.102.103:7860/agent/ws
+server = "ws://100.x.y.z:7860/agent/ws"
+
+# Harus sama persis dengan AGENT_TOKEN di server (minimal 24 karakter).
+token = "ISI_DENGAN_AGENT_TOKEN"
+
+# Hanya folder-folder ini yang bisa dibaca, dikirim, dan ditulis. Pakai tanda kutip tunggal supaya backslash aman.
+roots = [
+  'C:\Users\NAMAKAMU\Documents',
+  'C:\Users\NAMAKAMU\Downloads',
+]
+
+# Izinkan AI membuat file teks di dalam roots.
+allow_write = false
+
+# Izinkan AI menjalankan perintah PowerShell. PERINGATAN: perintah tidak dibatasi oleh roots.
+allow_shell = false
+
+# Izinkan app menampilkan layar laptop secara live (hanya melihat, tidak bisa mengontrol).
+# Yang terlihat adalah SELURUH layar utama, termasuk password atau pesan pribadi yang sedang terbuka.
+allow_screen = false
+
+# Kalau false, perintah yang tampak berbahaya (hapus, format, shutdown, download, dll) ditolak.
+# Ini penyaring sederhana, BUKAN pengaman penuh.
+allow_risky_commands = false
+
+# Batas ukuran file yang dikirim (maks 15).
+max_file_mb = 15

@@ -1,0 +1,4 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Dijalankan Termux:Boot saat HP menyala.
+termux-wake-lock
+cd "$HOME/assistant" && nohup bash start.sh > /dev/null 2>&1 &
