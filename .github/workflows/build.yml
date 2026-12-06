@@ -1,0 +1,81 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+      - name: Build server untuk Android (ARM64 dan ARMv7)
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          cargo ndk -t arm64-v8a -t armeabi-v7a -p 24 build --release --locked
+      - name: Paketkan
+        run: |
+          pack() {
+            name="$1"; triple="$2"
+            dir="pkg/$name"
+            mkdir -p "$dir"
+            cp "target/$triple/release/ai-assistant" "$dir/"
+            cp -r static "$dir/static"
+            cp .env.example "$dir/"
+            cp termux/*.sh "$dir/"
+            mkdir -p "$dir/boot" && cp termux/boot/* "$dir/boot/"
+            tar -czf "$name.tar.gz" -C pkg "$name"
+          }
+          pack assistant-android-arm64 aarch64-linux-android
+          pack assistant-android-armv7 armv7-linux-androideabi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: assistant-android-*.tar.gz
+
+  windows-agent:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build agent
+        working-directory: agent
+        run: cargo build --release --locked --features tls
+      - name: Paketkan
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path pkg/laptop-agent | Out-Null
+          Copy-Item agent/target/release/laptop-agent.exe pkg/laptop-agent/
+          Copy-Item agent/agent.example.toml pkg/laptop-agent/
+          Copy-Item agent/windows/* pkg/laptop-agent/
+          Compress-Archive -Path pkg/laptop-agent -DestinationPath laptop-agent-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-agent
+          path: laptop-agent-windows.zip
+
+  release:
+    needs: [android, windows-agent]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Build terbaru
+          files: |
+            assistant-android-arm64.tar.gz
+            assistant-android-armv7.tar.gz
+            laptop-agent-windows.zip
