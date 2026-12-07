@@ -31,7 +31,7 @@ jobs:
             mkdir -p "$dir"
             cp "target/$triple/release/ai-assistant" "$dir/"
             cp -r static "$dir/static"
-            cp .env.example "$dir/"
+            cp .env.example "$dir/" || true
             cp termux/*.sh "$dir/"
             mkdir -p "$dir/boot" && cp termux/boot/* "$dir/boot/"
             tar -czf "$name.tar.gz" -C pkg "$name"
@@ -56,8 +56,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path pkg/laptop-agent | Out-Null
           Copy-Item agent/target/release/laptop-agent.exe pkg/laptop-agent/
-          Copy-Item agent/agent.example.toml pkg/laptop-agent/
-          Copy-Item agent/windows/* pkg/laptop-agent/
+          Copy-Item agent/agent.example.toml pkg/laptop-agent/ -ErrorAction SilentlyContinue
+          Copy-Item agent/windows/* pkg/laptop-agent/ -ErrorAction SilentlyContinue
           Compress-Archive -Path pkg/laptop-agent -DestinationPath laptop-agent-windows.zip
       - uses: actions/upload-artifact@v4
         with:
